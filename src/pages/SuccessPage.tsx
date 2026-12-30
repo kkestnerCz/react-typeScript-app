@@ -1,37 +1,22 @@
-//mui
+// mui
 import Typography from "@mui/material/Typography";
 import Box from "@mui/material/Box";
+import MuiLink from "@mui/material/Link";
 import MarkEmailReadIcon from "@mui/icons-material/MarkEmailRead";
-import Icon from "@mui/material/Icon";
 
 // routing
-import { useNavigate } from "react-router-dom";
+import { Link } from "react-router-dom";
 
-const ErrorPage = () => {
-  const navigate = useNavigate();
-  const handleClick = () => navigate("/");
+const SuccessPage = () => (
+  <Box sx={{ textAlign: "center" }}>
+    <MarkEmailReadIcon sx={{ fontSize: "100px", my: 3 }} color="primary" />
+    <Typography variant="h2" component="h1" mt="40px" mb="10px">
+      Thank you for your order.
+    </Typography>
+    <MuiLink component={Link} to="/">
+      Back to the form
+    </MuiLink>
+  </Box>
+);
 
-  return (
-    <>
-      <Box sx={{ display: "flex", justifyContent: "center", my: 3 }}>
-        <MarkEmailReadIcon sx={{ fontSize: "100px" }} color="primary" />
-      </Box>
-      <Typography variant="h2" mt="40px" align="center">
-        thank you for your order.
-      </Typography>
-      <Typography variant="subtitle2" mt="10px" align="center" color="primary">
-        <Box
-          sx={{
-            cursor: "pointer",
-            textDecoration: "underline",
-          }}
-          onClick={handleClick}
-        >
-          here you can go back
-        </Box>
-      </Typography>
-    </>
-  );
-};
-
-export default ErrorPage;
+export default SuccessPage;

@@ -1,15 +1,22 @@
-# Simple React.js / typescript app
+# Simple React + TypeScript app
 
-You can find simple form validation with react-hook-form, routing with react-router-dom, simple api calls with axios, some work with materialUI and even 3D animation with css.
+An order form with a 3D preview of the package.
 
-## Available Scripts
+- form validation with react-hook-form
+- routing with react-router-dom
+- API calls with axios
+- shared state in two small contexts: the order, and the loading bar with messages
+- Material UI, and a 3D animation in plain CSS
 
-In the project directory, you can run:
+Sending fails on every other try on purpose, starting with the first one, so you can see both the error and the success state.
 
-### `npm start`
+## Run it
 
-Runs the app in the development mode.\
-Open [http://localhost:3009](http://localhost:3009) to view it in the browser.
+```bash
+npm install
+npm start
+```
 
-The page will reload if you make edits.\
-You will also see any lint errors in the console.
+Open [http://localhost:3009](http://localhost:3009).
+
+`npm test` runs the tests.

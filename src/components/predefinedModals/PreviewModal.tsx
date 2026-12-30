@@ -1,64 +1,52 @@
-import { ReactNode } from "react";
-
-// MUI
-import Accordion from "@mui/material/Accordion";
-import AccordionDetails from "@mui/material/AccordionDetails";
-import AccordionSummary from "@mui/material/AccordionSummary";
+// mui
 import Typography from "@mui/material/Typography";
 import Button from "@mui/material/Button";
 import Grid from "@mui/material/Grid";
-import Box from "@mui/material/Box";
 
 // icons
 import EditLocationAltIcon from "@mui/icons-material/EditLocationAlt";
 import LocalShippingIcon from "@mui/icons-material/LocalShipping";
 
+// routing
+import { useNavigate } from "react-router-dom";
+
 // custom components
 import BasicModal from "../BasicModal";
 import Package3dPreview from "../Package3dPreview";
 
-// context
-import { useFormCtx } from "../../contexts/FormCtxProvider";
+import { useOrder } from "../../contexts/OrderContext";
+import { useOrderApi } from "../../hooks/useOrderApi";
 
-// routing
-import { useNavigate } from "react-router-dom";
-
-// hooks
-import { useFetch } from "../../hooks/useFetch";
-
-type props = {
+type Props = {
   open: boolean;
   handleClose: () => void;
-  children?: ReactNode;
-  title: string;
 };
 
-const PreviewModal = ({ open, handleClose, children, title }: props) => {
-  const dataCtx = useFormCtx();
-  const { sendOrder } = useFetch();
+const PreviewModal = ({ open, handleClose }: Props) => {
+  const { order, clearOrder } = useOrder();
+  const { send } = useOrderApi();
   const navigate = useNavigate();
 
-  const handleSend = () => {
-    sendOrder()
-      .then(() => {
-        dataCtx.clearFormData(); // will clear only form data
-        handleClose(); // close modal
-        navigate("/success"); // navigate to success page
-      })
-      .catch((e) => console.log("error")); // will stay in open modal with data for another atempt
+  const handleSend = async () => {
+    const sent = await send();
+    if (!sent) return; // stay open with the data, so the user can try again
+
+    clearOrder();
+    handleClose();
+    navigate("/success");
   };
 
   return (
-    <BasicModal open={open} handleClose={handleClose}>
-      <Typography variant="h3" gutterBottom>
+    <BasicModal open={open} handleClose={handleClose} labelledBy="preview-title">
+      <Typography id="preview-title" variant="h3" component="h2" gutterBottom>
         Preview
       </Typography>
       <Package3dPreview
-        senderLine1={`${dataCtx.formData.name} ${dataCtx.formData.surname}`}
-        senderLine2={`${dataCtx.formData.street} ${dataCtx.formData.houseNr}`}
-        senderLine3={dataCtx.formData.city}
-        senderLine4={dataCtx.formData.zipCode}
-        phone={dataCtx.formData.phone}
+        senderLine1={`${order.name} ${order.surname}`}
+        senderLine2={`${order.street} ${order.houseNr}`}
+        senderLine3={order.city}
+        senderLine4={order.zipCode}
+        phone={order.phone}
       />
 
       <Grid container sx={{ background: "aliceblue" }}>
@@ -68,7 +56,6 @@ const PreviewModal = ({ open, handleClose, children, title }: props) => {
           sx={{ my: 2, justifyContent: "center", display: "flex" }}
         >
           <Button
-            type="submit"
             variant="outlined"
             startIcon={<EditLocationAltIcon />}
             onClick={handleClose}
@@ -79,15 +66,9 @@ const PreviewModal = ({ open, handleClose, children, title }: props) => {
         <Grid
           item
           xs={6}
-          sx={{
-            my: 2,
-            pt: 0,
-            justifyContent: "center",
-            display: "flex",
-          }}
+          sx={{ my: 2, justifyContent: "center", display: "flex" }}
         >
           <Button
-            type="reset"
             variant="contained"
             endIcon={<LocalShippingIcon />}
             onClick={handleSend}

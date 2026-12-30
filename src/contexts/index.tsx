@@ -1,18 +1,12 @@
-import React from 'react';
-import { FormCtxProvider } from './FormCtxProvider';
+import { ReactNode } from "react";
 
-// here you can add more providers
+import { OrderProvider } from "./OrderContext";
+import { StatusProvider } from "./StatusContext";
 
-type Props = {
-  children: React.ReactNode;
-};
-
-const AppProviders = ( {children} : Props) => {
-  return (
-    <FormCtxProvider>
-        {children}
-    </FormCtxProvider>
-  )
-}
+const AppProviders = ({ children }: { children: ReactNode }) => (
+  <StatusProvider>
+    <OrderProvider>{children}</OrderProvider>
+  </StatusProvider>
+);
 
 export default AppProviders;

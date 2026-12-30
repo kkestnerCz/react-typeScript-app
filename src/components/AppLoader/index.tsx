@@ -2,23 +2,15 @@ import Backdrop from "@mui/material/Backdrop";
 import LinearProgress from "@mui/material/LinearProgress";
 import Box from "@mui/material/Box";
 
-// ctx
-import { useFormCtx } from "../../contexts/FormCtxProvider";
+import { useStatus } from "../../contexts/StatusContext";
 
-type Props = {
-  forceOpen?: boolean;
-};
-
-const AppLoader = ({ forceOpen }: Props) => {
-  const dataCtx = useFormCtx();
+const AppLoader = () => {
+  const { loading } = useStatus();
 
   return (
-    <Backdrop
-      sx={{ color: "#fff", zIndex: "4000" }}
-      open={!forceOpen ? dataCtx.loading : forceOpen}
-    >
+    <Backdrop sx={{ color: "#fff", zIndex: 4000 }} open={loading}>
       <Box sx={{ width: "30%", minWidth: "200px" }}>
-        <LinearProgress />
+        <LinearProgress aria-label="Loading" />
       </Box>
     </Backdrop>
   );

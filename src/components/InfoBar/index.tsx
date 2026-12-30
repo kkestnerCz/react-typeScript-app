@@ -1,30 +1,25 @@
-import { useEffect, useState } from "react";
+import { SyntheticEvent, useEffect, useState } from "react";
 
 // mui
 import Snackbar from "@mui/material/Snackbar";
 import Alert from "@mui/material/Alert";
 
-// ctx
-import { useFormCtx } from "../../contexts/FormCtxProvider";
+import { useStatus } from "../../contexts/StatusContext";
 
 const InfoBar = () => {
-  const [open, setOpen] = useState<boolean>(false);
-  const dataCtx = useFormCtx();
+  const { alert } = useStatus();
+  const [open, setOpen] = useState(false);
 
-  const handleClose = (
-    event?: React.SyntheticEvent | Event,
-    reason?: string
-  ) => {
-    if (reason === "clickaway") {
-      return;
-    }
+  // every new alert opens the bar again
+  useEffect(() => {
+    if (alert) setOpen(true);
+  }, [alert]);
 
-    setOpen(false);
+  const handleClose = (event?: SyntheticEvent | Event, reason?: string) => {
+    if (reason !== "clickaway") setOpen(false);
   };
 
-  useEffect(() => {
-    if (dataCtx.alert.message) setOpen(true);
-  }, [dataCtx.alert]);
+  if (!alert) return null;
 
   return (
     <Snackbar
@@ -33,12 +28,8 @@ const InfoBar = () => {
       autoHideDuration={6000}
       onClose={handleClose}
     >
-      <Alert
-        onClose={handleClose}
-        severity={dataCtx.alert.type}
-        sx={{ width: "100%" }}
-      >
-        {dataCtx.alert.message}
+      <Alert onClose={handleClose} severity={alert.type} sx={{ width: "100%" }}>
+        {alert.message}
       </Alert>
     </Snackbar>
   );

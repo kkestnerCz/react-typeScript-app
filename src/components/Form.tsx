@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 
 // mui
 import TextField from "@mui/material/TextField";
@@ -9,349 +9,98 @@ import Grid from "@mui/material/Grid";
 import { useForm, Controller } from "react-hook-form";
 
 // custom components
-import PreviewModal from "../components/predefinedModals/PreviewModal";
+import PreviewModal from "./predefinedModals/PreviewModal";
 
-// MUI theme
-import useMediaQuery from "@mui/material/useMediaQuery";
-import { useTheme } from "@mui/material/styles";
+import { emptyOrder, Order, useOrder } from "../contexts/OrderContext";
 
-// context
-import { useFormCtx, initialContext } from "../contexts/FormCtxProvider";
-
-type FormData = {
-  name: string;
-  surname: string;
-  street: string;
-  houseNr: string;
-  city: string;
-  zipCode: string;
-  phone: string;
+type Field = {
+  name: keyof Order;
+  label: string;
+  minLength: number;
 };
 
+const fields: Field[] = [
+  { name: "name", label: "Name", minLength: 2 },
+  { name: "surname", label: "Surname", minLength: 2 },
+  { name: "street", label: "Street", minLength: 2 },
+  { name: "houseNr", label: "House number", minLength: 1 },
+  { name: "city", label: "City", minLength: 2 },
+  { name: "zipCode", label: "Zip code", minLength: 2 },
+  { name: "phone", label: "Phone", minLength: 2 },
+];
+
 const Form = () => {
-  const [modalOpen, setModalOpen] = useState<boolean>(false);
+  const [modalOpen, setModalOpen] = useState(false);
+  const { order, setOrder } = useOrder();
+  const { handleSubmit, control, reset } = useForm<Order>({
+    defaultValues: order,
+  });
 
-  const dataCtx = useFormCtx();
-  const { handleSubmit, control, reset } = useForm<FormData>();
-  const theme = useTheme();
-  const isSm = useMediaQuery(theme.breakpoints.down("md"));
+  // shows data loaded from the API
+  useEffect(() => {
+    reset(order);
+  }, [order, reset]);
 
-  // handles submit when form is valid
-  const submit = handleSubmit((data: FormData) => {
-    dataCtx.setContext((prevState) => ({ ...prevState, formData: data }));
+  const submit = handleSubmit((data) => {
+    setOrder(data);
     setModalOpen(true);
   });
 
-  // will update form with ctx data loaded by useFEtch hook
-  useEffect(() => {
-    reset(dataCtx.formData); // Controllers use same name as context
-  }, [dataCtx.formData, reset]);
-
-  // handles reset
-  const handleReset = () => reset(initialContext.formData); // Controllers use same name as context
-
   return (
-    <form onSubmit={submit}>
-      <Grid container spacing={{ md: 3 }}>
-        <Grid
-          item
-          xs={12}
-          sm={12}
-          md={6}
-          sx={{ mt: 2, justifyContent: "center", display: "flex" }}
-        >
-          <Controller
-            control={control}
-            rules={{
-              required: "This field have to be required",
-              minLength: {
-                value: 2,
-                message: "Min length is 2",
-              },
-            }}
-            name="name"
-            defaultValue={dataCtx?.formData.name}
-            render={({
-              field: { onChange, onBlur, value, name, ref },
-              fieldState: { error },
-            }) => (
-              <TextField
-                className={error ? "Mui-error" : ""}
-                id="name"
-                label="Name"
-                fullWidth={isSm ? true : false}
-                error={error !== undefined}
-                value={value}
-                helperText={error ? error && error?.message : ""}
-                inputRef={ref}
-                onBlur={onBlur} // notify when input is touched
-                onChange={onChange} // send value to hook form
+    <>
+      <form onSubmit={submit} noValidate>
+        <Grid container columnSpacing={3}>
+          {fields.map(({ name, label, minLength }) => (
+            <Grid item xs={12} md={6} key={name} sx={{ mt: 2 }}>
+              <Controller
+                control={control}
+                name={name}
+                rules={{
+                  required: "This field is required",
+                  minLength: {
+                    value: minLength,
+                    message: `Min length is ${minLength}`,
+                  },
+                }}
+                render={({ field: { ref, ...field }, fieldState: { error } }) => (
+                  <TextField
+                    {...field}
+                    id={name}
+                    label={label}
+                    fullWidth
+                    inputRef={ref}
+                    error={Boolean(error)}
+                    helperText={error?.message}
+                  />
+                )}
               />
-            )}
-          />
+            </Grid>
+          ))}
         </Grid>
 
-        <Grid
-          item
-          xs={12}
-          sm={12}
-          md={6}
-          sx={{ mt: 2, justifyContent: "center", display: "flex" }}
-        >
-          <Controller
-            control={control}
-            rules={{
-              required: "This field have to be required",
-              minLength: {
-                value: 2,
-                message: "Min length is 2",
-              },
-            }}
-            name="surname"
-            defaultValue={dataCtx?.formData.surname}
-            render={({
-              field: { onChange, onBlur, value, name, ref },
-              fieldState: { error },
-            }) => (
-              <TextField
-                className={error ? "Mui-error" : ""}
-                id="surname"
-                label="Surname"
-                fullWidth={isSm ? true : false}
-                error={error !== undefined}
-                value={value}
-                helperText={error ? error && error?.message : ""}
-                inputRef={ref}
-                onBlur={onBlur} // notify when input is touched
-                onChange={onChange} // send value to hook form
-              />
-            )}
-          />
+        <Grid container>
+          <Grid
+            item
+            xs={6}
+            sx={{ my: 2, justifyContent: "center", display: "flex" }}
+          >
+            <Button variant="outlined" onClick={() => reset(emptyOrder)}>
+              Reset
+            </Button>
+          </Grid>
+          <Grid
+            item
+            xs={6}
+            sx={{ my: 2, justifyContent: "center", display: "flex" }}
+          >
+            <Button type="submit" variant="contained">
+              Submit
+            </Button>
+          </Grid>
         </Grid>
-      </Grid>
-
-      <Grid container spacing={{ md: 3 }}>
-        <Grid
-          item
-          xs={12}
-          sm={12}
-          md={6}
-          sx={{ mt: 2, justifyContent: "center", display: "flex" }}
-        >
-          <Controller
-            control={control}
-            rules={{
-              required: "This field have to be required",
-              minLength: {
-                value: 2,
-                message: "Min length is 2",
-              },
-            }}
-            name="street"
-            defaultValue={dataCtx?.formData.street}
-            render={({
-              field: { onChange, onBlur, value, name, ref },
-              fieldState: { error },
-            }) => (
-              <TextField
-                className={error ? "Mui-error" : ""}
-                id="street"
-                label="Street"
-                fullWidth={isSm ? true : false}
-                error={error !== undefined}
-                value={value}
-                helperText={error ? error && error?.message : ""}
-                inputRef={ref}
-                onBlur={onBlur} // notify when input is touched
-                onChange={onChange} // send value to hook form
-              />
-            )}
-          />
-        </Grid>
-
-        <Grid
-          item
-          xs={12}
-          sm={12}
-          md={6}
-          sx={{ mt: 2, justifyContent: "center", display: "flex" }}
-        >
-          <Controller
-            control={control}
-            rules={{
-              required: "This field have to be required",
-              minLength: {
-                value: 2,
-                message: "Min length is 2",
-              },
-            }}
-            name="houseNr"
-            defaultValue={dataCtx?.formData.houseNr}
-            render={({
-              field: { onChange, onBlur, value, name, ref },
-              fieldState: { error },
-            }) => (
-              <TextField
-                className={error ? "Mui-error" : ""}
-                id="houseNr"
-                label="House number"
-                fullWidth={isSm ? true : false}
-                error={error !== undefined}
-                value={value}
-                helperText={error ? error && error?.message : ""}
-                inputRef={ref}
-                onBlur={onBlur} // notify when input is touched
-                onChange={onChange} // send value to hook form
-              />
-            )}
-          />
-        </Grid>
-      </Grid>
-
-      <Grid container spacing={{ md: 3 }}>
-        <Grid
-          item
-          xs={12}
-          sm={12}
-          md={6}
-          sx={{ mt: 2, justifyContent: "center", display: "flex" }}
-        >
-          <Controller
-            control={control}
-            rules={{
-              required: "This field have to be required",
-              minLength: {
-                value: 2,
-                message: "Min length is 2",
-              },
-            }}
-            name="city"
-            defaultValue={dataCtx?.formData.city}
-            render={({
-              field: { onChange, onBlur, value, name, ref },
-              fieldState: { error },
-            }) => (
-              <TextField
-                className={error ? "Mui-error" : ""}
-                id="city"
-                label="City"
-                fullWidth={isSm ? true : false}
-                error={error !== undefined}
-                value={value}
-                helperText={error ? error && error?.message : ""}
-                inputRef={ref}
-                onBlur={onBlur} // notify when input is touched
-                onChange={onChange} // send value to hook form
-              />
-            )}
-          />
-        </Grid>
-
-        <Grid
-          item
-          xs={12}
-          sm={12}
-          md={6}
-          sx={{ mt: 2, justifyContent: "center", display: "flex" }}
-        >
-          <Controller
-            control={control}
-            rules={{
-              required: "This field have to be required",
-              minLength: {
-                value: 2,
-                message: "Min length is 2",
-              },
-            }}
-            name="zipCode"
-            defaultValue={dataCtx?.formData.zipCode}
-            render={({
-              field: { onChange, onBlur, value, name, ref },
-              fieldState: { error },
-            }) => (
-              <TextField
-                className={error ? "Mui-error" : ""}
-                id="zipCode"
-                label="Zip code"
-                fullWidth={isSm ? true : false}
-                error={error !== undefined}
-                value={value}
-                helperText={error ? error && error?.message : ""}
-                inputRef={ref}
-                onBlur={onBlur} // notify when input is touched
-                onChange={onChange} // send value to hook form
-              />
-            )}
-          />
-        </Grid>
-      </Grid>
-
-      <Grid container spacing={{ md: 3 }}>
-        <Grid
-          item
-          xs={12}
-          sm={12}
-          md={6}
-          sx={{ mt: 2, justifyContent: "center", display: "flex" }}
-        >
-          <Controller
-            control={control}
-            rules={{
-              required: "This field have to be required",
-              minLength: {
-                value: 2,
-                message: "Min length is 2",
-              },
-            }}
-            name="phone"
-            defaultValue={dataCtx?.formData.phone}
-            render={({
-              field: { onChange, onBlur, value, name, ref },
-              fieldState: { error },
-            }) => (
-              <TextField
-                className={error ? "Mui-error" : ""}
-                id="phone"
-                label="Phone"
-                fullWidth={isSm ? true : false}
-                error={error !== undefined}
-                value={value}
-                helperText={error ? error && error?.message : ""}
-                inputRef={ref}
-                onBlur={onBlur} // notify when input is touched
-                onChange={onChange} // send value to hook form
-              />
-            )}
-          />
-        </Grid>
-      </Grid>
-
-      <Grid container spacing={{ md: 3 }}>
-        <Grid
-          item
-          xs={6}
-          sx={{ my: 2, justifyContent: "center", display: "flex" }}
-        >
-          <Button type="reset" variant="outlined" onClick={handleReset}>
-            Reset
-          </Button>
-        </Grid>
-        <Grid
-          item
-          xs={6}
-          sx={{ my: 2, justifyContent: "center", display: "flex" }}
-        >
-          <Button type="submit" variant="contained">
-            Submit
-          </Button>
-        </Grid>
-      </Grid>
-      <PreviewModal
-        open={modalOpen}
-        handleClose={() => setModalOpen(false)}
-        title="custom preview modal"
-      />
-    </form>
+      </form>
+      <PreviewModal open={modalOpen} handleClose={() => setModalOpen(false)} />
+    </>
   );
 };
 

@@ -1,6 +1,4 @@
-import React, { Suspense } from "react";
-
-// routing
+import { ThemeProvider } from "@mui/material/styles";
 import { HashRouter, Routes, Route } from "react-router-dom";
 
 // pages
@@ -11,34 +9,29 @@ import SuccessPage from "./pages/SuccessPage";
 
 // custom components
 import AppLoader from "./components/AppLoader";
-import ThemeHandler from "./components/ThemeHandler";
 import InfoBar from "./components/InfoBar";
 
-// ctx
 import AppProviders from "./contexts";
+import theme from "./theme";
 
 import "./App.css";
 
-const App = () => {
-  return (
+const App = () => (
+  <ThemeProvider theme={theme}>
     <AppProviders>
-      <ThemeHandler>
-        <AppLoader />
-        <InfoBar />
-        <HashRouter>
-          <Suspense fallback={<AppLoader forceOpen />}>
-            <Routes>
-              <Route path="/" element={<Layout />}>
-                <Route index element={<FormPage />} />
-                <Route path="/success" element={<SuccessPage />} />
-                <Route path="*" element={<ErrorPage />} />
-              </Route>
-            </Routes>
-          </Suspense>
-        </HashRouter>
-      </ThemeHandler>
+      <AppLoader />
+      <InfoBar />
+      <HashRouter>
+        <Routes>
+          <Route path="/" element={<Layout />}>
+            <Route index element={<FormPage />} />
+            <Route path="/success" element={<SuccessPage />} />
+            <Route path="*" element={<ErrorPage />} />
+          </Route>
+        </Routes>
+      </HashRouter>
     </AppProviders>
-  );
-};
+  </ThemeProvider>
+);
 
 export default App;
